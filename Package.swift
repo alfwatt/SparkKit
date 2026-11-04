@@ -16,7 +16,7 @@ func localOrRemote(_ name: String, url: String, from version: Version) -> Packag
 
 let package = Package(
     name: "SparkKit",
-    platforms: [.macOS(.v12), .iOS(.v15), .tvOS(.v15)],
+    platforms: [.macOS(.v12), .iOS(.v15), .tvOS(.v15), .visionOS(.v26)],
     products: [
         .library(name: "SparkKit", type: .dynamic, targets: ["SparkKit"])
     ],
