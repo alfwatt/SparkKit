@@ -1,4 +1,4 @@
-// swift-tools-version:6.1
+// swift-tools-version:6.2
 
 import Foundation
 import PackageDescription
@@ -16,12 +16,12 @@ func localOrRemote(_ name: String, url: String, from version: Version) -> Packag
 
 let package = Package(
     name: "SparkKit",
-    platforms: [.macOS(.v12), .iOS(.v15), .tvOS(.v15), .visionOS(.v26)],
+    platforms: [.macOS(.v14), .iOS(.v17), .tvOS(.v17), .visionOS(.v26)],
     products: [
         .library(name: "SparkKit", type: .dynamic, targets: ["SparkKit"])
     ],
     dependencies: [
-        localOrRemote("KitBridge", url: "https://github.com/alfwatt/KitBridge.git", from: "2.3.0")
+        localOrRemote("KitBridge", url: "https://github.com/alfwatt/KitBridge.git", from: "3.0.0")
     ],
     targets: [
         .target(

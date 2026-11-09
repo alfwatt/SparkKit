@@ -1,9 +1,6 @@
 import Foundation
 import QuartzCore
 import KitBridge
-#if SWIFT_PACKAGE
-import KitBridgeSwift
-#endif
 
 /// ILSparkBars is a view for showing ILBucketData
 @objc(ILSparkBars)

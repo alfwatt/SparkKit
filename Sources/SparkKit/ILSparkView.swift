@@ -1,9 +1,6 @@
 import Foundation
 import QuartzCore
 import KitBridge
-#if SWIFT_PACKAGE
-import KitBridgeSwift
-#endif
 #if os(macOS)
 import AppKit
 #else
@@ -66,7 +63,7 @@ open class ILSparkView: ILView, ILViewLifecycle {
     /// the path of the border, inset so the whole stroke is in the view
     private var borderPath: CGPath {
         let inset = style.width / 2
-        return isCircular ? CGPath(ellipseIn: ILRectSquareInRect(bounds).insetBy(dx: inset, dy: inset), transform: nil)
+        return isCircular ? CGPath(ellipseIn: bounds.largestCenteredSquare.insetBy(dx: inset, dy: inset), transform: nil)
                           : CGPath(rect: bounds.insetBy(dx: inset, dy: inset), transform: nil)
     }
 
@@ -281,7 +278,7 @@ open class ILSparkView: ILView, ILViewLifecycle {
 
         if let errorString { // put it on a text layer in the middle
             let errorLayer = layer(forLabel: errorString)
-            errorLayer.position = ILPointCenteredInRect(labelLayer.frame)
+            errorLayer.position = labelLayer.frame.center
             return
         }
 

@@ -1,9 +1,6 @@
 import Foundation
 import QuartzCore
 import KitBridge
-#if SWIFT_PACKAGE
-import KitBridgeSwift
-#endif
 
 // MARK: Hints
 

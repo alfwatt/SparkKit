@@ -2,9 +2,6 @@ import Foundation
 import QuartzCore
 import CoreText
 import KitBridge
-#if SWIFT_PACKAGE
-import KitBridgeSwift
-#endif
 #if os(macOS)
 import AppKit
 #else
@@ -59,11 +56,7 @@ public let ILSparkMeterStyleHint = "ILSparkMeterStyleHint"
 extension ILBezierPath {
     /// the path as a CGPath for a shape layer
     var sparkPath: CGPath {
-        #if os(macOS)
-        ilcgPath
-        #else
         cgPath
-        #endif
     }
 }
 
@@ -154,7 +147,7 @@ open class ILSparkMeter: ILSparkView {
             let direction = sparkStyle.edgeDirection(default: sparkStyle.meterStyle == .verticalStyle ? .fromBottom : .fromLeft)
             filledPath = ILBezierPath(rect: insetRect.band(from: direction, 0, datum))
         case .squareStyle, .circleStyle:
-            let squareRect = ILRectSquareInRect(insetRect)
+            let squareRect = insetRect.largestCenteredSquare
             let shape = { (rect: CGRect) in sparkStyle.meterStyle == .squareStyle ? ILBezierPath(rect: rect) : ILBezierPath(ovalIn: rect) }
             switch sparkStyle.fillDirection ?? .outward {
             case .outward: // grows from the center
@@ -170,21 +163,21 @@ open class ILSparkMeter: ILSparkView {
                 maskRect = squareRect.band(from: edge, 0, datum)
             }
         case .ringStyle:
-            let squareRect = ILRectSquareInRect(insetRect)
+            let squareRect = insetRect.largestCenteredSquare
             let radius = (squareRect.size.height / 2) - ILPathlineWidth
-            let squareCenter = ILPointCenteredInRect(squareRect)
+            let squareCenter = squareRect.center
             let topDeadCenter = CGPoint(x: squareCenter.x, y: squareCenter.y - radius)
-            let secondAngle = ILZeroAngleRadians + ILPercentToRadians(datum)
+            let secondAngle = CGFloat.twelveOClock + CGFloat.radians(fromPercent: datum)
             filledPath = ILBezierPath()
-            filledPath.addArc(withCenter: squareCenter, radius: radius, startAngle: ILZeroAngleRadians, endAngle: secondAngle, clockwise: true)
-            let insetPoint = ILPointOnLineToPointAtDistance(filledPath.currentPoint, squareCenter, sparkStyle.ringWidth)
+            filledPath.addArc(withCenter: squareCenter, radius: radius, startAngle: CGFloat.twelveOClock, endAngle: secondAngle, clockwise: true)
+            let insetPoint = filledPath.currentPoint.moved(toward: squareCenter, distance: sparkStyle.ringWidth)
             filledPath.addLine(to: insetPoint)
-            filledPath.addArc(withCenter: squareCenter, radius: radius - sparkStyle.ringWidth, startAngle: secondAngle, endAngle: ILZeroAngleRadians, clockwise: false)
+            filledPath.addArc(withCenter: squareCenter, radius: radius - sparkStyle.ringWidth, startAngle: secondAngle, endAngle: CGFloat.twelveOClock, clockwise: false)
             filledPath.addLine(to: topDeadCenter)
         case .pieStyle:
-            let squareRect = ILRectSquareInRect(insetRect)
+            let squareRect = insetRect.largestCenteredSquare
             let radius = (squareRect.size.height / 2) - ILPathlineWidth
-            let squareCenter = ILPointCenteredInRect(squareRect)
+            let squareCenter = squareRect.center
             let topDeadCenter = CGPoint(x: squareCenter.x, y: squareCenter.y - radius)
             let firstAngle = -(CGFloat.pi / 2)
             let secondAngle = ((2 * CGFloat.pi) * datum) - (CGFloat.pi / 2)
@@ -193,9 +186,9 @@ open class ILSparkMeter: ILSparkView {
             filledPath.addLine(to: squareCenter)
             filledPath.addLine(to: topDeadCenter)
         case .dialStyle:
-            let squareRect = ILRectSquareInRect(insetRect)
+            let squareRect = insetRect.largestCenteredSquare
             let radius = (squareRect.size.height / 2) - sparkStyle.dialWidth
-            let squareCenter = ILPointCenteredInRect(squareRect)
+            let squareCenter = squareRect.center
             let indicatorAngle = ((2 * CGFloat.pi) * datum) - (CGFloat.pi / 2)
             filledPath = ILBezierPath()
             filledPath.addArc(withCenter: squareCenter, radius: radius, startAngle: indicatorAngle, endAngle: indicatorAngle, clockwise: true)

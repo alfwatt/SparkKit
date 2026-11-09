@@ -1,9 +1,6 @@
 import Foundation
 import QuartzCore
 import KitBridge
-#if SWIFT_PACKAGE
-import KitBridgeSwift
-#endif
 #if os(macOS)
 import AppKit
 #else
@@ -68,7 +65,7 @@ open class ILSparkStack: ILSparkView {
                 let direction = sparkStyle.edgeDirection(default: sparkStyle.meterStyle == .verticalStyle ? .fromBottom : .fromLeft)
                 filledPath = ILBezierPath(rect: insetRect.band(from: direction, dataOffset, dataOffset + datumPercentage))
             case .squareStyle, .circleStyle:
-                let squareRect = ILRectSquareInRect(insetRect)
+                let squareRect = insetRect.largestCenteredSquare
                 let shape = { (rect: CGRect) in sparkStyle.meterStyle == .squareStyle ? ILBezierPath(rect: rect) : ILBezierPath(ovalIn: rect) }
                 /// the shape with the fraction of the whole area, centered
                 func centered(_ fraction: CGFloat) -> CGRect {
@@ -87,34 +84,34 @@ open class ILSparkStack: ILSparkView {
                     maskRect = squareRect.band(from: edge, dataOffset, dataOffset + datumPercentage)
                 }
             case .ringStyle:
-                let squareRect = ILRectSquareInRect(insetRect)
+                let squareRect = insetRect.largestCenteredSquare
                 let radius = (squareRect.size.height / 2) - ILPathlineWidth
-                let squareCenter = ILPointCenteredInRect(squareRect)
-                let firstAngle = ILZeroAngleRadians + ILPercentToRadians(dataOffset)
-                let secondAngle = firstAngle + ILPercentToRadians(datumPercentage)
+                let squareCenter = squareRect.center
+                let firstAngle = CGFloat.twelveOClock + CGFloat.radians(fromPercent: dataOffset)
+                let secondAngle = firstAngle + CGFloat.radians(fromPercent: datumPercentage)
                 let path = ILBezierPath()
                 path.addArc(withCenter: squareCenter, radius: radius, startAngle: firstAngle, endAngle: secondAngle, clockwise: true)
-                let insetPoint = ILPointOnLineToPointAtDistance(path.currentPoint, squareCenter, sparkStyle.ringWidth)
+                let insetPoint = path.currentPoint.moved(toward: squareCenter, distance: sparkStyle.ringWidth)
                 path.addLine(to: insetPoint)
                 path.addArc(withCenter: squareCenter, radius: radius - sparkStyle.ringWidth, startAngle: secondAngle, endAngle: firstAngle, clockwise: false)
                 path.close()
                 filledPath = path
             case .pieStyle:
-                let squareRect = ILRectSquareInRect(insetRect)
+                let squareRect = insetRect.largestCenteredSquare
                 let radius = (squareRect.size.height / 2) - ILPathlineWidth
-                let squareCenter = ILPointCenteredInRect(squareRect)
-                let firstAngle = ILZeroAngleRadians + ILPercentToRadians(dataOffset)
-                let secondAngle = firstAngle + ILPercentToRadians(datumPercentage)
+                let squareCenter = squareRect.center
+                let firstAngle = CGFloat.twelveOClock + CGFloat.radians(fromPercent: dataOffset)
+                let secondAngle = firstAngle + CGFloat.radians(fromPercent: datumPercentage)
                 let path = ILBezierPath()
                 path.addArc(withCenter: squareCenter, radius: radius, startAngle: firstAngle, endAngle: secondAngle, clockwise: true)
                 path.addLine(to: squareCenter)
                 path.close()
                 filledPath = path
             case .dialStyle:
-                let squareRect = ILRectSquareInRect(insetRect)
+                let squareRect = insetRect.largestCenteredSquare
                 let radius = (squareRect.size.height / 2) - sparkStyle.dialWidth
-                let squareCenter = ILPointCenteredInRect(squareRect)
-                let indicatorAngle = ILZeroAngleRadians + ILPercentToRadians(datumPercentage)
+                let squareCenter = squareRect.center
+                let indicatorAngle = CGFloat.twelveOClock + CGFloat.radians(fromPercent: datumPercentage)
                 let path = ILBezierPath()
                 path.addArc(withCenter: squareCenter, radius: radius, startAngle: indicatorAngle, endAngle: indicatorAngle, clockwise: true)
                 path.addLine(to: squareCenter)
