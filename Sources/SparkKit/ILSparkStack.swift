@@ -32,16 +32,16 @@ open class ILSparkStack: ILSparkView {
 
     static let defaultStackColors: [ILColor] = [.red, .orange, .yellow, .green, .blue, .gray, .white, .clear, .black]
 
-    static func sparkStack(data: [NSNumber]?, size: CGSize, sparkStyle: ILSparkStyle) -> CALayer {
-        let stackLayer = CALayer()
+    /// the stack of the data, at the size, in the style
+    static func sparkStack(data: [NSNumber]?, size: CGSize, sparkStyle: ILSparkStyle) -> ILSparkDrawing {
+        var stack = ILSparkDrawing(size: size)
         let insetRect = CGRect(origin: .zero, size: size)
-        stackLayer.frame = insetRect
 
-        guard let data else { return stackLayer }
+        guard let data else { return stack }
 
         // sum the data, so we can compute percentages
         let dataTotal = data.reduce(CGFloat(0)) { $0 + CGFloat($1.doubleValue) }
-        guard dataTotal > 0 else { return stackLayer }
+        guard dataTotal > 0 else { return stack }
 
         let stackColors = sparkStyle.stackColors
         var dataOffset: CGFloat = 0
@@ -59,7 +59,7 @@ open class ILSparkStack: ILSparkView {
                         (text: ILSparkMeter.percentString(CGFloat(value.doubleValue) / dataTotal),
                          color: stackColors.isEmpty ? sparkStyle.fill : stackColors[index % stackColors.count])
                     }
-                    stackLayer.addSublayer(ILSparkMeter.textLayers(lines, size: insetRect.size, sparkStyle: sparkStyle))
+                    stack.texts = ILSparkMeter.textLines(lines, size: insetRect.size, sparkStyle: sparkStyle)
                 }
             case .verticalStyle, .horizontalStyle:
                 let direction = sparkStyle.edgeDirection(default: sparkStyle.meterStyle == .verticalStyle ? .fromBottom : .fromLeft)
@@ -121,31 +121,32 @@ open class ILSparkStack: ILSparkView {
             dataOffset += datumPercentage
 
             if let filledPath {
-                let indicatorLayer = CAShapeLayer()
-                indicatorLayer.path = filledPath.sparkPath
-                indicatorLayer.fillColor = fillColor?.cgColor
-                indicatorLayer.mask = maskRect.map(ILSparkMeter.maskLayer)
+                var indicator = ILSparkShape(path: filledPath.sparkPath, fill: fillColor, mask: maskRect)
                 if sparkStyle.meterStyle == .dialStyle {
-                    indicatorLayer.strokeColor = fillColor?.cgColor
-                    indicatorLayer.lineWidth = sparkStyle.dialWidth
-                    indicatorLayer.lineCap = .round
-                }
-                else {
-                    indicatorLayer.strokeColor = sparkStyle.stroke?.cgColor
-                    indicatorLayer.lineWidth = 0
+                    indicator.stroke = fillColor
+                    indicator.lineWidth = sparkStyle.dialWidth
+                    indicator.lineCap = .round
                 }
                 // the order draws the overlapping bands, snapshots ignore the zPosition
                 if behind {
-                    stackLayer.insertSublayer(indicatorLayer, at: 0)
+                    stack.shapes.insert(indicator, at: 0)
                 }
                 else {
-                    stackLayer.addSublayer(indicatorLayer)
+                    stack.shapes.append(indicator)
                 }
-                indicatorLayer.frame = stackLayer.bounds
             }
         }
 
-        return stackLayer
+        return stack
+    }
+
+    /// a drawing of the
+    /// @param data provided, stacked, in the
+    /// @param style provided, e.g. for an ILDrawingView, an ILDrawingCanvas in SwiftUI, or an image
+    public static func drawing(data: [NSNumber], style: ILSparkStyle) -> ILDrawing {
+        ILDrawingBlock { rect, context in
+            sparkStack(data: data, size: rect.size, sparkStyle: style).draw(at: rect.origin, in: context)
+        }
     }
 
     // MARK: - ILSparkView
@@ -154,7 +155,7 @@ open class ILSparkStack: ILSparkView {
         CATransaction.begin()
         CATransaction.setDisableActions(true) // a new layer each update, fading between them flickers
         super.updateView()
-        let stackLayer = ILSparkStack.sparkStack(data: stackDataSource?.data, size: frame.size, sparkStyle: style)
+        let stackLayer = ILSparkStack.sparkStack(data: stackDataSource?.data, size: frame.size, sparkStyle: style).layer
         replaceContent(self.stackLayer, with: stackLayer)
         self.stackLayer = stackLayer
         CATransaction.commit()
@@ -178,20 +179,18 @@ extension ILSparkStyle {
 
 // MARK: -
 
-/// draws its represented object, an ILSparkStackDataSource, as a spark stack
+/// draws its represented object, an ILSparkStackDataSource, as a spark stack, into the table's context
 @objc(ILSparkStackCell)
-open class ILSparkStackCell: NSActionCell {
+open class ILSparkStackCell: ILDrawingCell {
 
     /// style information
     @objc open var style = ILSparkStyle.defaultStyle
 
-    // MARK: - NSCell
+    // MARK: - ILDrawingCell
 
-    open override func draw(withFrame cellFrame: NSRect, in controlView: NSView) {
-        guard let data = representedObject as? ILSparkStackDataSource else { return }
-        let sparkStack = ILSparkStack.sparkStack(data: data.data, size: cellFrame.size, sparkStyle: style)
-        controlView.layer?.addSublayer(sparkStack)
-        sparkStack.frame = cellFrame
+    open override var drawing: ILDrawing? {
+        guard let data = representedObject as? ILSparkStackDataSource else { return nil }
+        return ILSparkStack.drawing(data: data.data, style: style)
     }
 }
 

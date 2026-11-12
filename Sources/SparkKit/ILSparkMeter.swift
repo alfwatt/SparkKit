@@ -113,17 +113,14 @@ open class ILSparkMeter: ILSparkView {
     }
 
     /// lines of text centered in the size, in their colors
-    static func textLayers(_ lines: [(text: String, color: ILColor?)], size: CGSize, sparkStyle: ILSparkStyle) -> CALayer {
-        let container = CALayer()
-        container.frame = CGRect(origin: .zero, size: size)
+    static func textLines(_ lines: [(text: String, color: ILColor?)], size: CGSize, sparkStyle: ILSparkStyle) -> [ILSparkText] {
         let font = textFont(sparkStyle, lines: lines.count, in: size)
         let lineHeight = lineHeight(font)
         let top = (size.height - (lineHeight * CGFloat(lines.count))) / 2
-        for (index, line) in lines.enumerated() {
+        return lines.enumerated().map { index, line in
             let lineRect = CGRect(x: 0, y: top + (lineHeight * CGFloat(index)), width: size.width, height: lineHeight)
-            container.addSublayer(textLayer(line.text, frame: lineRect, font: font, color: line.color))
+            return ILSparkText(text: line.text, frame: lineRect, font: font, color: line.color)
         }
-        return container
     }
 
     /// a mask which shows the rect
@@ -134,15 +131,16 @@ open class ILSparkMeter: ILSparkView {
         return mask
     }
 
-    static func sparkMeter(datum: CGFloat, size: CGSize, sparkStyle: ILSparkStyle) -> CALayer {
+    /// the meter of the datum, at the size, in the style
+    static func sparkMeter(datum: CGFloat, size: CGSize, sparkStyle: ILSparkStyle) -> ILSparkDrawing {
         let insetRect = CGRect(origin: .zero, size: size)
         let filledPath: ILBezierPath
-        var fillRule = CAShapeLayerFillRule.nonZero
+        var evenOdd = false
         var maskRect: CGRect?
 
         switch sparkStyle.meterStyle {
         case .textStyle:
-            return textLayers([(percentString(datum), sparkStyle.fill)], size: insetRect.size, sparkStyle: sparkStyle)
+            return ILSparkDrawing(size: size, texts: textLines([(percentString(datum), sparkStyle.fill)], size: insetRect.size, sparkStyle: sparkStyle))
         case .verticalStyle, .horizontalStyle:
             let direction = sparkStyle.edgeDirection(default: sparkStyle.meterStyle == .verticalStyle ? .fromBottom : .fromLeft)
             filledPath = ILBezierPath(rect: insetRect.band(from: direction, 0, datum))
@@ -157,7 +155,7 @@ open class ILSparkMeter: ILSparkView {
                 let inset = (squareRect.size.width * datum) / 2
                 filledPath = shape(squareRect)
                 filledPath.append(shape(squareRect.insetBy(dx: inset, dy: inset)))
-                fillRule = .evenOdd
+                evenOdd = true
             case let edge: // fills from the edge, like a level
                 filledPath = shape(squareRect)
                 maskRect = squareRect.band(from: edge, 0, datum)
@@ -195,21 +193,26 @@ open class ILSparkMeter: ILSparkView {
             filledPath.addLine(to: squareCenter)
         }
 
-        let indicatorLayer = CAShapeLayer()
-        indicatorLayer.path = filledPath.sparkPath
-        indicatorLayer.fillRule = fillRule
-        indicatorLayer.mask = maskRect.map(ILSparkMeter.maskLayer)
-        indicatorLayer.fillColor = sparkStyle.fill?.cgColor
+        var indicator = ILSparkShape(path: filledPath.sparkPath, fill: sparkStyle.fill, evenOdd: evenOdd, mask: maskRect)
         if sparkStyle.meterStyle == .dialStyle {
-            indicatorLayer.strokeColor = sparkStyle.fill?.cgColor
-            indicatorLayer.lineWidth = sparkStyle.dialWidth
-            indicatorLayer.lineCap = .round
+            indicator.stroke = sparkStyle.fill
+            indicator.lineWidth = sparkStyle.dialWidth
+            indicator.lineCap = .round
         }
         else {
-            indicatorLayer.strokeColor = sparkStyle.stroke?.cgColor
-            indicatorLayer.lineWidth = sparkStyle.width
+            indicator.stroke = sparkStyle.stroke
+            indicator.lineWidth = sparkStyle.width
         }
-        return indicatorLayer
+        return ILSparkDrawing(size: size, shapes: [indicator])
+    }
+
+    /// a drawing of the
+    /// @param datum provided, from 0 to 1, in the
+    /// @param style provided, e.g. for an ILDrawingView, an ILDrawingCanvas in SwiftUI, or an image
+    public static func drawing(datum: CGFloat, style: ILSparkStyle) -> ILDrawing {
+        ILDrawingBlock { rect, context in
+            sparkMeter(datum: datum, size: rect.size, sparkStyle: style).draw(at: rect.origin, in: context)
+        }
     }
 
     #if !os(macOS)
@@ -227,7 +230,7 @@ open class ILSparkMeter: ILSparkView {
         CATransaction.begin()
         CATransaction.setDisableActions(true) // a new layer each update, fading between them flickers
         super.updateView()
-        let indicatorLayer = ILSparkMeter.sparkMeter(datum: dataSource?.datum ?? 0, size: frame.size, sparkStyle: style)
+        let indicatorLayer = ILSparkMeter.sparkMeter(datum: dataSource?.datum ?? 0, size: frame.size, sparkStyle: style).layer
         replaceContent(self.indicatorLayer, with: indicatorLayer)
         self.indicatorLayer = indicatorLayer
         CATransaction.commit()
@@ -271,20 +274,18 @@ extension ILSparkStyle {
 
 // MARK: -
 
-/// draws its represented object, an ILSparkMeterDataSource, as a spark meter
+/// draws its represented object, an ILSparkMeterDataSource, as a spark meter, into the table's context
 @objc(ILSparkMeterCell)
-open class ILSparkMeterCell: NSActionCell {
+open class ILSparkMeterCell: ILDrawingCell {
 
     /// style information
     @objc open var style = ILSparkStyle.defaultStyle
 
-    // MARK: - NSCell
+    // MARK: - ILDrawingCell
 
-    open override func draw(withFrame cellFrame: NSRect, in controlView: NSView) {
-        guard let data = representedObject as? ILSparkMeterDataSource else { return }
-        let sparkMeter = ILSparkMeter.sparkMeter(datum: data.datum, size: cellFrame.size, sparkStyle: style)
-        controlView.layer?.addSublayer(sparkMeter)
-        sparkMeter.frame = cellFrame
+    open override var drawing: ILDrawing? {
+        guard let data = representedObject as? ILSparkMeterDataSource else { return nil }
+        return ILSparkMeter.drawing(datum: data.datum, style: style)
     }
 }
 

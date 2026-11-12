@@ -132,6 +132,15 @@ limited to `redrawInterval`.
 
 The data sources tell their views when they change, from any thread, and the views redraw on the main queue.
 
+## Drawings and Table Cells
+
+Lines, meters and stacks are also KitBridge `ILDrawing`s, which draw the same shapes as the views straight into a context:
+`ILSparkLine.drawing(dataSource:style:)`, `ILSparkMeter.drawing(datum:style:)` and `ILSparkStack.drawing(data:style:)`.
+Draw them in an `ILDrawingView`, an `ILDrawingCanvas` in SwiftUI, or an image.
+
+`ILSparkLineCell`, `ILSparkMeterCell` and `ILSparkStackCell` draw their represented object, the data source, in a cell based
+`NSTableView` on the Mac. They're `ILDrawingCell`s, which draw into the table's context without a view or layer for each row.
+
 ## Examples
 
 See the included Sparky app, for macOS, iOS and tvOS, which shows the meters, stacks, line, bars and grid, scaled to fill its window,

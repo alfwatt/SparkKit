@@ -21,7 +21,7 @@ let package = Package(
         .library(name: "SparkKit", type: .dynamic, targets: ["SparkKit"])
     ],
     dependencies: [
-        localOrRemote("KitBridge", url: "https://github.com/alfwatt/KitBridge.git", from: "3.0.0")
+        localOrRemote("KitBridge", url: "https://github.com/alfwatt/KitBridge.git", from: "3.1.0")
     ],
     targets: [
         .target(
@@ -30,6 +30,10 @@ let package = Package(
                 .product(name: "KitBridge", package: "KitBridge")
             ],
             exclude: ["Info.plist"]
+        ),
+        .testTarget(
+            name: "SparkKitTests",
+            dependencies: ["SparkKit"]
         )
     ],
     swiftLanguageModes: [.v5]

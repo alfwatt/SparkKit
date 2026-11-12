@@ -50,10 +50,9 @@ open class ILSparkLine: ILSparkView {
     private var seriesLayer: CALayer?
 
     /// the series drawn with the newest sample on the right, then turned so the newest sample is at the edge the style names
-    static func timeSeries(with data: ILSparkLineDataSource?, size viewSize: CGSize, style: ILSparkStyle) -> CALayer {
+    static func timeSeries(with data: ILSparkLineDataSource?, size viewSize: CGSize, style: ILSparkStyle) -> ILSparkDrawing {
         let direction = style.edgeDirection(default: .fromRight)
         let size = direction.isHorizontal ? viewSize : CGSize(width: viewSize.height, height: viewSize.width)
-        let seriesLayer = CALayer()
         let startDate = Date()
         let path = CGMutablePath()
         let gaps = CGMutablePath()
@@ -131,24 +130,22 @@ open class ILSparkLine: ILSparkView {
         default: turn = .identity
         }
 
-        let pathLayer = CAShapeLayer()
-        pathLayer.path = path.copy(using: &turn)
-        pathLayer.strokeColor = style.stroke?.cgColor
-        pathLayer.lineWidth = style.width
-        pathLayer.fillColor = (style.filled ? style.fill : style.background)?.cgColor
-        seriesLayer.addSublayer(pathLayer)
-
+        var series = ILSparkDrawing(size: viewSize)
+        series.shapes.append(ILSparkShape(path: path.copy(using: &turn) ?? path, fill: style.filled ? style.fill : style.background,
+                                          stroke: style.stroke, lineWidth: style.width))
         if falloff > 0 {
-            let gapsLayer = CAShapeLayer()
-            gapsLayer.path = gaps.copy(using: &turn)
-            gapsLayer.strokeColor = ILColor.gray.cgColor
-            gapsLayer.lineWidth = style.width
-            gapsLayer.lineDashPattern = [3, 2]
-            gapsLayer.frame = CGRect(origin: .zero, size: viewSize)
-            seriesLayer.addSublayer(gapsLayer)
+            series.shapes.append(ILSparkShape(path: gaps.copy(using: &turn) ?? gaps, stroke: .gray, lineWidth: style.width, lineDash: [3, 2]))
         }
+        return series
+    }
 
-        return seriesLayer
+    /// a drawing of the samples of the
+    /// @param dataSource provided, as they are when it's drawn, in the
+    /// @param style provided, e.g. for an ILDrawingView, an ILDrawingCanvas in SwiftUI, or an image
+    public static func drawing(dataSource: ILSparkLineDataSource, style: ILSparkStyle) -> ILDrawing {
+        ILDrawingBlock { rect, context in
+            timeSeries(with: dataSource, size: rect.size, style: style).draw(at: rect.origin, in: context)
+        }
     }
 
     // MARK: - ILSparkView
@@ -160,7 +157,7 @@ open class ILSparkLine: ILSparkView {
         super.updateView()
 
         let insetRect = borderInset
-        let sparkLine = ILSparkLine.timeSeries(with: dataSource, size: insetRect.size, style: style)
+        let sparkLine = ILSparkLine.timeSeries(with: dataSource, size: insetRect.size, style: style).layer
         replaceContent(seriesLayer, with: sparkLine)
         sparkLine.frame = insetRect
         seriesLayer = sparkLine
@@ -172,20 +169,18 @@ open class ILSparkLine: ILSparkView {
 
 // MARK: -
 
-/// draws its represented object, an ILSparkLineDataSource, as a spark line
+/// draws its represented object, an ILSparkLineDataSource, as a spark line, into the table's context
 @objc(ILSparkLineCell)
-open class ILSparkLineCell: NSCell {
+open class ILSparkLineCell: ILDrawingCell {
 
     /// style information
     @objc open var style = ILSparkStyle.defaultStyle
 
-    // MARK: - NSCell
+    // MARK: - ILDrawingCell
 
-    open override func draw(withFrame cellFrame: NSRect, in controlView: NSView) {
-        guard let data = representedObject as? ILSparkLineDataSource else { return }
-        let sparkLine = ILSparkLine.timeSeries(with: data, size: cellFrame.size, style: style)
-        controlView.layer?.addSublayer(sparkLine)
-        sparkLine.frame = cellFrame
+    open override var drawing: ILDrawing? {
+        guard let data = representedObject as? ILSparkLineDataSource else { return nil }
+        return ILSparkLine.drawing(dataSource: data, style: style)
     }
 }
 
