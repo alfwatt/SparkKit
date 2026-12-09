@@ -55,6 +55,8 @@
 		A20000010000000000000012 /* SparkKit.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = 75971DEF1D138C0400EA65D3 /* SparkKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A20000020000000000000002 /* ILSparkStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* ILSparkStream.swift */; };
 		A20000030000000000000002 /* ILSparkPulsar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* ILSparkPulsar.swift */; };
+		A20000060000000000000002 /* ILSparkCompass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000060000000000000001 /* ILSparkCompass.swift */; };
+		A20000070000000000000002 /* ILSparkAxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000070000000000000001 /* ILSparkAxes.swift */; };
 		A20000040000000000000002 /* ILSparkCurve.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* ILSparkCurve.swift */; };
 		A20000050000000000000002 /* ILSparkDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* ILSparkDrawing.swift */; };
 /* End PBXBuildFile section */
@@ -189,6 +191,8 @@
 		75F5A9261D1A133A00A17804 /* Sparky.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sparky.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000020000000000000001 /* ILSparkStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkStream.swift; sourceTree = "<group>"; };
 		A20000030000000000000001 /* ILSparkPulsar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkPulsar.swift; sourceTree = "<group>"; };
+		A20000060000000000000001 /* ILSparkCompass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkCompass.swift; sourceTree = "<group>"; };
+		A20000070000000000000001 /* ILSparkAxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkAxes.swift; sourceTree = "<group>"; };
 		A20000040000000000000001 /* ILSparkCurve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkCurve.swift; sourceTree = "<group>"; };
 		A20000050000000000000001 /* ILSparkDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkDrawing.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -246,6 +250,8 @@
 				A20000040000000000000001 /* ILSparkCurve.swift */,
 				A20000050000000000000001 /* ILSparkDrawing.swift */,
 				A20000030000000000000001 /* ILSparkPulsar.swift */,
+				A20000060000000000000001 /* ILSparkCompass.swift */,
+				A20000070000000000000001 /* ILSparkAxes.swift */,
 				75207BCC2C6B44620057B0A9 /* ILSparkStyle.swift */,
 				75207BCD2C6B44620057B0A9 /* ILSparkView.swift */,
 				75207BCE2C6B44620057B0A9 /* ILStreamData.swift */,
@@ -554,6 +560,8 @@
 				A20000040000000000000002 /* ILSparkCurve.swift in Sources */,
 				A20000050000000000000002 /* ILSparkDrawing.swift in Sources */,
 				A20000030000000000000002 /* ILSparkPulsar.swift in Sources */,
+				A20000060000000000000002 /* ILSparkCompass.swift in Sources */,
+				A20000070000000000000002 /* ILSparkAxes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -841,9 +849,9 @@
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "appletvos appletvsimulator iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator iphoneos iphonesimulator macosx watchos watchsimulator xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = "1,2,3,7";
+				TARGETED_DEVICE_FAMILY = "1,2,3,4,7";
 				TVOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_TVOS_DEPLOYMENT_TARGET)";
 				WATCHOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_WATCHOS_DEPLOYMENT_TARGET)";
 				XROS_DEPLOYMENT_TARGET = 26.0;
@@ -878,9 +886,9 @@
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "appletvos appletvsimulator iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator iphoneos iphonesimulator macosx watchos watchsimulator xros xrsimulator";
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = "1,2,3,7";
+				TARGETED_DEVICE_FAMILY = "1,2,3,4,7";
 				TVOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_TVOS_DEPLOYMENT_TARGET)";
 				WATCHOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_WATCHOS_DEPLOYMENT_TARGET)";
 				XROS_DEPLOYMENT_TARGET = 26.0;

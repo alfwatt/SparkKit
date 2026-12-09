@@ -1,7 +1,10 @@
 import Foundation
+#if !os(watchOS)
 import QuartzCore
+#endif
 import KitBridge
 
+#if !os(watchOS) // the watch has the drawings, not the views
 // MARK: Hints
 
 /// style hint, how a stream view draws its stream, an ILSparkStreamStyle, a grid by default
@@ -126,7 +129,9 @@ open class ILSparkStream: ILSparkView, ILStreamDataDelegate {
                     gridLayer.draw(stream.newestRecords(gridLayer.visibleRows).map(stream.percents))
                 }
             case .barsStyle:
-                ILSparkBars.addBars(stream.percents(of: newest), to: barsLayer, in: borderInset, viewSize: frame.size, style: style, barGap: barGap)
+                for shape in ILSparkBars.sparkBars(stream.percents(of: newest), in: borderInset, size: frame.size, style: style, barGap: barGap).shapes {
+                    barsLayer.addSublayer(shape.layer(bounds: barsLayer.bounds))
+                }
             case .lineStyle:
                 let insetRect = borderInset
                 let newLineLayer = ILSparkStream.lineLayer(stream.percents(of: newest), size: insetRect.size, style: style)
@@ -243,5 +248,7 @@ open class ILSparkStream: ILSparkView, ILStreamDataDelegate {
     private var pendingRecords: [(time: Date, record: Data)] = [] // records waiting to be drawn, and when they arrived
     private var drawScheduled = false
 }
+
+#endif
 
 /* Copyright © 2016-2026, Alf Watt (alf@istumbler.net) Avaliale under MIT Style license in README.md */

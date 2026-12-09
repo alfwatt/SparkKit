@@ -1,5 +1,7 @@
 import Foundation
+#if !os(watchOS)
 import QuartzCore
+#endif
 import KitBridge
 #if os(macOS)
 import AppKit
@@ -24,6 +26,7 @@ public struct ILSparkSpan {
     }
 }
 
+#if !os(watchOS) // the watch has the drawings, not the views
 /// the scale of the main screen, for text layers
 var ILMainScreenScale: CGFloat {
     #if os(macOS)
@@ -441,5 +444,7 @@ open class ILSparkView: ILView, ILViewLifecycle {
         }
     }
 }
+
+#endif
 
 /* Copyright © 2016-2026, Alf Watt (alf@istumbler.net) Avaliale under MIT Style license in README.md */

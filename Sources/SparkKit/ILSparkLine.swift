@@ -42,6 +42,10 @@ extension ILSparkStyle {
 
 // MARK: -
 
+#if os(watchOS)
+/// The drawing of ILSparkLine, the watch has drawings and no views
+public enum ILSparkLine {}
+#else
 /// ILSparkLine provides a time-series view for iOS and macOS
 @objc(ILSparkLine)
 open class ILSparkLine: ILSparkView {
@@ -49,6 +53,27 @@ open class ILSparkLine: ILSparkView {
     @objc open var dataSource: ILSparkLineDataSource?
     private var seriesLayer: CALayer?
 
+    // MARK: - ILSparkView
+
+    open override func updateView() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true) // a new series each update
+
+        super.updateView()
+
+        let insetRect = borderInset
+        let sparkLine = ILSparkLine.timeSeries(with: dataSource, size: insetRect.size, style: style).layer
+        replaceContent(seriesLayer, with: sparkLine)
+        sparkLine.frame = insetRect
+        seriesLayer = sparkLine
+        CATransaction.commit()
+    }
+}
+#endif
+
+// MARK: - Drawing
+
+extension ILSparkLine {
     /// the series drawn with the newest sample on the right, then turned so the newest sample is at the edge the style names
     static func timeSeries(with data: ILSparkLineDataSource?, size viewSize: CGSize, style: ILSparkStyle) -> ILSparkDrawing {
         let direction = style.edgeDirection(default: .fromRight)
@@ -148,21 +173,6 @@ open class ILSparkLine: ILSparkView {
         }
     }
 
-    // MARK: - ILSparkView
-
-    open override func updateView() {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true) // a new series each update
-
-        super.updateView()
-
-        let insetRect = borderInset
-        let sparkLine = ILSparkLine.timeSeries(with: dataSource, size: insetRect.size, style: style).layer
-        replaceContent(seriesLayer, with: sparkLine)
-        sparkLine.frame = insetRect
-        seriesLayer = sparkLine
-        CATransaction.commit()
-    }
 }
 
 #if os(macOS)

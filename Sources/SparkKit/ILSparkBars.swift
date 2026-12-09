@@ -1,7 +1,14 @@
 import Foundation
-import QuartzCore
+import CoreGraphics
 import KitBridge
+#if !os(watchOS)
+import QuartzCore
+#endif
 
+#if os(watchOS)
+/// The drawing of ILSparkBars, the watch has drawings and no views
+public enum ILSparkBars {}
+#else
 /// ILSparkBars is a view for showing ILBucketData
 @objc(ILSparkBars)
 open class ILSparkBars: ILSparkView, ILBucketDataDelegate {
@@ -35,7 +42,10 @@ open class ILSparkBars: ILSparkView, ILBucketDataDelegate {
 
         if let dataSource {
             let values = (0..<dataSource.buckets.count).map { dataSource.bucketValue($0) }
-            ILSparkBars.addBars(values, to: barsLayer, in: borderInset, viewSize: frame.size, style: style, barGap: barGap)
+            let bars = ILSparkBars.sparkBars(values, in: borderInset, size: frame.size, style: style, barGap: barGap)
+            for shape in bars.shapes { // one shape layer for all the bars, a layer for each is slow to update many times a second
+                barsLayer.addSublayer(shape.layer(bounds: barsLayer.bounds))
+            }
         }
         else {
             NSLog("no bucket data")
@@ -45,14 +55,28 @@ open class ILSparkBars: ILSparkView, ILBucketDataDelegate {
         CATransaction.commit()
     }
 
+    // MARK: - ILBucketDataDelegate
+
+    open func bucketDataDidUpdate(_ data: ILBucketData) {
+        OperationQueue.main.addOperation { [weak self] in
+            self?.updateView()
+        }
+    }
+}
+#endif
+
+// MARK: - Drawing
+
+extension ILSparkBars {
+
     /// a bar for each value between 0 and 1, growing from the edge the style names, the bottom by default,
-    /// from the left or right the bars run down the view
-    static func addBars(_ values: [CGFloat], to barsLayer: CALayer, in insetRect: CGRect, viewSize: CGSize, style: ILSparkStyle, barGap: CGFloat) {
+    /// from the left or right the bars run down the view, filled with the style's fill and outlined with its stroke
+    static func sparkBars(_ values: [CGFloat], in insetRect: CGRect, size viewSize: CGSize, style: ILSparkStyle, barGap: CGFloat) -> ILSparkDrawing {
         let direction = style.edgeDirection(default: .fromBottom)
         let bucketCount = values.count
-        let bucketWidth = (direction.isHorizontal ? viewSize.height : viewSize.width) / CGFloat(bucketCount) // can be under a point
+        guard bucketCount > 0 else { return ILSparkDrawing(size: viewSize) }
+        let bucketWidth = (direction.isHorizontal ? insetRect.height : insetRect.width) / CGFloat(bucketCount) // can be under a point
 
-        // one shape layer for all the bars, a layer for each is slow to update many times a second
         let barsPath = CGMutablePath()
         for (bucketIndex, bucketValue) in values.enumerated() {
             guard bucketValue > 0.0 else { continue } // skip empty buckets
@@ -65,18 +89,18 @@ open class ILSparkBars: ILSparkView, ILBucketDataDelegate {
                 : CGRect(x: insetRect.minX + bucketStart, y: insetRect.minY, width: bucketWidth - leading - trailing, height: insetRect.height)
             barsPath.addRect(slot.band(from: direction, 0, style.scaled(bucketValue)))
         }
-        let bucketsLayer = CAShapeLayer()
-        bucketsLayer.path = barsPath
-        bucketsLayer.fillColor = style.fill?.cgColor
-        bucketsLayer.strokeColor = style.stroke?.cgColor
-        barsLayer.addSublayer(bucketsLayer)
+        let shape = ILSparkShape(path: barsPath, fill: style.fill, stroke: style.stroke, lineWidth: style.stroke == nil ? 0 : max(style.width, 1))
+        return ILSparkDrawing(size: viewSize, shapes: [shape])
     }
 
-    // MARK: - ILBucketDataDelegate
-
-    open func bucketDataDidUpdate(_ data: ILBucketData) {
-        OperationQueue.main.addOperation { [weak self] in
-            self?.updateView()
+    /// a drawing of the
+    /// @param values provided, from 0 to 1, with the
+    /// @param barGap provided between them, in the
+    /// @param style provided, e.g. for an ILDrawingView, an ILDrawingCanvas in SwiftUI, or an image
+    public static func drawing(values: [CGFloat], barGap: CGFloat = 0, style: ILSparkStyle) -> ILDrawing {
+        ILDrawingBlock { rect, context in
+            sparkBars(values, in: CGRect(origin: .zero, size: rect.size), size: rect.size, style: style, barGap: barGap)
+                .draw(at: rect.origin, in: context)
         }
     }
 }

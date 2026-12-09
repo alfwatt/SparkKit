@@ -62,6 +62,10 @@ extension ILBezierPath {
 
 // MARK: -
 
+#if os(watchOS)
+/// The meter's drawing, the watch has drawings and no views
+public enum ILSparkMeter {}
+#else
 /// An indicator view which displays a single numeric value
 @objc(ILSparkMeter)
 open class ILSparkMeter: ILSparkView {
@@ -69,6 +73,37 @@ open class ILSparkMeter: ILSparkView {
 
     /// the data source for the indicator
     @objc open weak var dataSource: ILSparkMeterDataSource?
+
+    #if !os(macOS)
+    // MARK: - UIView
+
+    open override func layoutSubviews() {
+        super.layoutSubviews()
+        indicatorLayer?.frame = bounds
+    }
+    #endif
+
+    // MARK: - ILSparkView
+
+    open override func updateView() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true) // a new layer each update, fading between them flickers
+        super.updateView()
+        let indicatorLayer = ILSparkMeter.sparkMeter(datum: dataSource?.datum ?? 0, size: frame.size, sparkStyle: style).layer
+        replaceContent(self.indicatorLayer, with: indicatorLayer)
+        self.indicatorLayer = indicatorLayer
+        CATransaction.commit()
+    }
+
+    open override var isCircular: Bool {
+        style.meterStyle.isCircular
+    }
+}
+#endif
+
+// MARK: - Drawing
+
+extension ILSparkMeter {
 
     /// a text layer for the meter's text style, with the value in the fill color
     /// the percentage, padded with figure spaces to the width of 100.0%, so with tabular digits the decimal point stays put
@@ -97,6 +132,7 @@ open class ILSparkMeter: ILSparkView {
         return scale < 1 ? CTFontCreateCopyWithAttributes(font, floor(CTFontGetSize(font) * scale), nil, nil) : font
     }
 
+    #if !os(watchOS)
     /// a centered line of text in the frame, in the color
     static func textLayer(_ text: String, frame textRect: CGRect, font: CTFont, color: ILColor?) -> CATextLayer {
         let indicatorText = CATextLayer()
@@ -111,6 +147,7 @@ open class ILSparkMeter: ILSparkView {
         indicatorText.contentsScale = ILMainScreenScale
         return indicatorText
     }
+    #endif
 
     /// lines of text centered in the size, in their colors
     static func textLines(_ lines: [(text: String, color: ILColor?)], size: CGSize, sparkStyle: ILSparkStyle) -> [ILSparkText] {
@@ -123,6 +160,7 @@ open class ILSparkMeter: ILSparkView {
         }
     }
 
+    #if !os(watchOS)
     /// a mask which shows the rect
     static func maskLayer(_ rect: CGRect) -> CALayer {
         let mask = CALayer()
@@ -130,6 +168,7 @@ open class ILSparkMeter: ILSparkView {
         mask.backgroundColor = ILColor.black.cgColor
         return mask
     }
+    #endif
 
     /// the meter of the datum, at the size, in the style
     static func sparkMeter(datum: CGFloat, size: CGSize, sparkStyle: ILSparkStyle) -> ILSparkDrawing {
@@ -214,32 +253,8 @@ open class ILSparkMeter: ILSparkView {
             sparkMeter(datum: datum, size: rect.size, sparkStyle: style).draw(at: rect.origin, in: context)
         }
     }
-
-    #if !os(macOS)
-    // MARK: - UIView
-
-    open override func layoutSubviews() {
-        super.layoutSubviews()
-        indicatorLayer?.frame = bounds
-    }
-    #endif
-
-    // MARK: - ILSparkView
-
-    open override func updateView() {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true) // a new layer each update, fading between them flickers
-        super.updateView()
-        let indicatorLayer = ILSparkMeter.sparkMeter(datum: dataSource?.datum ?? 0, size: frame.size, sparkStyle: style).layer
-        replaceContent(self.indicatorLayer, with: indicatorLayer)
-        self.indicatorLayer = indicatorLayer
-        CATransaction.commit()
-    }
-
-    open override var isCircular: Bool {
-        style.meterStyle.isCircular
-    }
 }
+
 
 // MARK: -
 

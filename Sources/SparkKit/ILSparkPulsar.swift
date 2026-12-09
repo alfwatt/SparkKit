@@ -1,5 +1,7 @@
 import Foundation
+#if !os(watchOS)
 import QuartzCore
+#endif
 import KitBridge
 #if os(macOS)
 import AppKit
@@ -26,6 +28,10 @@ public struct ILSparkPulsarMark {
 ///
 /// the style's background is the plot, which should be opaque so each curve hides the ones behind it, the older curves are
 /// in the stroke color and the newest in the fill color, the older lines are the style's width and the newest half again as wide
+#if os(watchOS)
+/// The drawing of ILSparkPulsar, the watch has drawings and no views
+public enum ILSparkPulsar {}
+#else
 @objc(ILSparkPulsar)
 @objcMembers
 open class ILSparkPulsar: ILSparkView, ILStreamDataDelegate {
@@ -608,6 +614,151 @@ open class ILSparkPulsar: ILSparkView, ILStreamDataDelegate {
         OperationQueue.main.addOperation { [weak self] in
             guard let self, stream === self.stream else { return }
             append(spectrum(of: record, in: stream))
+        }
+    }
+}
+#endif
+
+// MARK: - Drawing
+
+/// A pulsar plot's spectra and layout, drawn without a view's cache of its rows, e.g. on the watch or in an image: the oldest
+/// curve at the top, each newer one a row lower, filled below with the background to hide the ones behind it, the newest in the
+/// fill color, the marks along the bottom
+public struct ILSparkPulsarPlot {
+    /// each spectrum's curves, a curve for each segment, oldest first, from `curves(of:)`
+    public var curves: [[[Double]]] = []
+    /// the runs of contiguous values, each its own curve, empty for one run of all the values
+    public var segments: [Range<Int>] = []
+    public var valueCount = 0
+    public var marks: [ILSparkPulsarMark] = []
+    public var maximumValue: Double = 100
+    public var maximumCurves = 48
+    public var pointsPerValue = 8
+    public var paddingValues = 2
+    public var gapWidth: CGFloat = 16
+    public var edgeFraction: CGFloat = 0.06
+    public var amplitudeRows: CGFloat = 6
+    /// shown while there are no curves
+    public var message = ""
+
+    public init() {}
+
+    private var activeSegments: [Range<Int>] {
+        segments.isEmpty ? (valueCount > 0 ? [0..<valueCount] : []) : segments
+    }
+
+    /// @returns the curves of a spectrum, a smooth curve for each segment, padded with empty values at each end
+    public func curves(of spectrum: [Double]) -> [[Double]] {
+        let padding = [Double](repeating: 0, count: paddingValues)
+        let segments = segments.isEmpty ? [0..<spectrum.count] : segments
+        return segments.map { segment in
+            let values = segment.compactMap { $0 < spectrum.count ? spectrum[$0] : nil }
+            return ILSparkCurve.curve(padding + values + padding, factor: pointsPerValue)
+        }
+    }
+
+    /// add a spectrum's curves as the newest, dropping the oldest beyond the most drawn
+    public mutating func append(_ spectrum: [Double]) {
+        curves.append(curves(of: spectrum))
+        if curves.count > maximumCurves {
+            curves.removeFirst(curves.count - maximumCurves)
+        }
+    }
+
+    private func slots(_ segment: Range<Int>) -> CGFloat {
+        CGFloat(segment.count - 1 + 2 * paddingValues)
+    }
+
+    /// the horizontal extent of each segment, with its padding, the segments and the gaps between them fill the area
+    private func extents(in area: CGRect) -> [(minX: CGFloat, maxX: CGFloat)] {
+        let segments = activeSegments
+        let totalSlots = segments.reduce(0) { $0 + slots($1) }
+        let slot = totalSlots > 0 ? max(area.width - gapWidth * CGFloat(max(segments.count - 1, 0)), 0) / totalSlots : 0
+        var minX = area.minX
+        return segments.map { segment in
+            defer { minX += slots(segment) * slot + gapWidth }
+            return (minX, minX + slots(segment) * slot)
+        }
+    }
+
+    /// draw the plot in the rect, in the style's background, stroke and fill
+    func draw(in rect: CGRect, context: CGContext, style: ILSparkStyle) {
+        let background = style.background ?? .black, line = style.stroke ?? .white, newest = style.fill ?? line
+        let lineWidth = style.width > 0 ? style.width : ILPathlineWidth
+        context.setFillColor(background.cgColor)
+        context.fill(rect)
+        let fontSize = max(min(rect.height * 0.08, 11), 7)
+        let labelHeight = fontSize * 1.5
+        let lineArea = CGRect(x: rect.minX, y: rect.minY + fontSize, width: rect.width, height: rect.height - fontSize - labelHeight)
+        let plotArea = lineArea.insetBy(dx: lineArea.width * edgeFraction, dy: 0) // the lines run flat to the edges
+        let shown = Array(curves.suffix(maximumCurves))
+        guard !shown.isEmpty, !activeSegments.isEmpty, plotArea.width > 0, plotArea.height > 0 else {
+            let label = NSAttributedString(string: message, attributes: [.font: ILFont.systemFont(ofSize: fontSize * 1.2),
+                                                                          .foregroundColor: line.withAlphaComponent(0.5)])
+            let size = label.size()
+            label.draw(at: CGPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
+            return
+        }
+        let rowStep = lineArea.height / (CGFloat(max(maximumCurves - 1, 1)) + amplitudeRows)
+        let amplitude = amplitudeRows * rowStep, scale = amplitude / CGFloat(maximumValue)
+        let extents = extents(in: plotArea)
+        for (index, rowCurves) in shown.enumerated() { // oldest first, newer lines hide the ones behind them
+            let age = shown.count - 1 - index
+            let baseline = lineArea.maxY - CGFloat(age) * rowStep
+            let isNewest = age == 0
+            let lastSegment = min(rowCurves.count, extents.count) - 1
+            for segmentIndex in 0..<max(lastSegment + 1, 0) where rowCurves[segmentIndex].count > 1 {
+                let (minX, maxX) = extents[segmentIndex]
+                let startX = segmentIndex == 0 ? lineArea.minX : minX, endX = segmentIndex == lastSegment ? lineArea.maxX : maxX
+                let curve = rowCurves[segmentIndex], xStep = (maxX - minX) / CGFloat(curve.count - 1)
+                let path = CGMutablePath()
+                path.move(to: CGPoint(x: startX, y: baseline))
+                for (offset, value) in curve.enumerated() {
+                    let rise = CGFloat(value) * scale
+                    path.addLine(to: CGPoint(x: minX + CGFloat(offset) * xStep, y: baseline - (rise.isFinite ? min(rise, amplitude) : 0)))
+                }
+                path.addLine(to: CGPoint(x: endX, y: baseline))
+                let fill = path.mutableCopy()!
+                fill.addLine(to: CGPoint(x: endX, y: lineArea.maxY))
+                fill.addLine(to: CGPoint(x: startX, y: lineArea.maxY))
+                fill.closeSubpath()
+                context.addPath(fill)
+                context.setFillColor(background.cgColor)
+                context.fillPath()
+                context.addPath(path)
+                context.setStrokeColor((isNewest ? newest : line).cgColor)
+                context.setLineWidth(isNewest ? lineWidth * 1.5 : lineWidth)
+                context.setLineJoin(.round)
+                context.strokePath()
+            }
+        }
+        // the marks along the bottom, skipping those which would overlap
+        let attributes: [NSAttributedString.Key: Any] = [.font: ILFont.monospacedDigitSystemFont(ofSize: fontSize, weight: .regular),
+                                                         .foregroundColor: line.withAlphaComponent(0.6)]
+        var lastMaxX = -CGFloat.greatestFiniteMagnitude
+        for mark in marks {
+            guard let segmentIndex = activeSegments.firstIndex(where: { mark.position >= Double($0.lowerBound) && mark.position <= Double($0.upperBound - 1) })
+            else { continue }
+            let segment = activeSegments[segmentIndex], extent = extents[segmentIndex]
+            let slot = (extent.maxX - extent.minX) / slots(segment)
+            let center = extent.minX + CGFloat(mark.position - Double(segment.lowerBound) + Double(paddingValues)) * slot
+            let label = NSAttributedString(string: mark.title, attributes: attributes)
+            let size = label.size()
+            let x = center - size.width / 2
+            guard x > lastMaxX + 6 else { continue }
+            label.draw(at: CGPoint(x: x, y: lineArea.maxY + (labelHeight - size.height) / 2))
+            lastMaxX = x + size.width
+        }
+    }
+}
+
+extension ILSparkPulsar {
+    /// a drawing of the
+    /// @param plot provided, in the
+    /// @param style provided, e.g. for an ILDrawingView, an ILDrawingCanvas in SwiftUI, or an image
+    public static func drawing(_ plot: ILSparkPulsarPlot, style: ILSparkStyle) -> ILDrawing {
+        ILDrawingBlock { rect, context in
+            plot.draw(in: rect, context: context, style: style)
         }
     }
 }

@@ -4,6 +4,7 @@ import CoreGraphics
 import AppKit
 #endif
 
+#if !os(watchOS) // the watch has the drawings, not the views
 @objc public enum ILGridDataType: Int {
     case byte
     case integer
@@ -405,6 +406,8 @@ open class ILGridTableDataSource: NSObject, NSTableViewDataSource {
         }
     }
 }
+#endif
+
 #endif
 
 /* Copyright © 2016-2026, Alf Watt (alf@istumbler.net) Avaliale under MIT Style license in README.md */

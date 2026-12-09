@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 
+#if !os(watchOS) // the stream feeds the views, the watch has the drawings
 /// a stream of records, each the same number of values of one type, e.g. the samples of a spectrum analyzer, for ILSparkStream views,
 /// data can arrive in any size of pieces, each complete record is kept, up to the capacity, and sent to the observers
 @objc(ILStreamData)
@@ -134,5 +135,7 @@ open class ILStreamData: NSObject {
     @objc optional func stream(_ stream: ILStreamData, didAppendRecord record: Data) // each complete record
     @objc optional func streamWillClose(_ stream: ILStreamData) // close
 }
+
+#endif
 
 /* Copyright © 2016-2026, Alf Watt (alf@istumbler.net) Avaliale under MIT Style license in README.md */

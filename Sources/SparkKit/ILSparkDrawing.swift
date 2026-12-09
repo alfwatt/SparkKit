@@ -1,5 +1,7 @@
-import Foundation
+#if !os(watchOS)
 import QuartzCore
+#endif
+import Foundation
 import CoreText
 import KitBridge
 #if os(macOS)
@@ -20,6 +22,7 @@ struct ILSparkShape {
     /// only the part of the shape in the rect is drawn
     var mask: CGRect?
 
+    #if !os(watchOS)
     /// a shape layer of the shape, in the
     /// @param bounds provided
     func layer(bounds: CGRect) -> CAShapeLayer {
@@ -37,6 +40,7 @@ struct ILSparkShape {
         shapeLayer.mask = mask.map(ILSparkMeter.maskLayer)
         return shapeLayer
     }
+    #endif
 
     /// draw the shape into the
     /// @param context provided, as its shape layer draws it
@@ -69,10 +73,12 @@ struct ILSparkText {
     var font: CTFont
     var color: ILColor?
 
+    #if !os(watchOS)
     /// a text layer of the line
     var layer: CATextLayer {
         ILSparkMeter.textLayer(text, frame: frame, font: font, color: color)
     }
+    #endif
 
     /// draw the line into the
     /// @param context provided, which has its origin top left, centered and truncated as its text layer draws it
@@ -108,6 +114,7 @@ struct ILSparkDrawing {
     /// the lines of text, in front of the shapes
     var texts: [ILSparkText] = []
 
+    #if !os(watchOS)
     /// a layer with a shape layer for each shape and a text layer for each line of text
     var layer: CALayer {
         let drawingLayer = CALayer()
@@ -120,6 +127,7 @@ struct ILSparkDrawing {
         }
         return drawingLayer
     }
+    #endif
 
     /// draw the shapes and text at the
     /// @param origin provided, in the

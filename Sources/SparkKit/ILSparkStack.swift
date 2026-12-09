@@ -23,6 +23,10 @@ public let ILSparkStackColorsHint = "ILSparkStackColorsHint"
 
 // MARK: -
 
+#if os(watchOS)
+/// The drawing of ILSparkStack, the watch has drawings and no views
+public enum ILSparkStack {}
+#else
 /// ILSparkStack displays a meter with a stack of values, using a list of of colors provided as a style hint
 @objc(ILSparkStack)
 open class ILSparkStack: ILSparkView {
@@ -30,8 +34,30 @@ open class ILSparkStack: ILSparkView {
 
     @objc open weak var stackDataSource: ILSparkStackDataSource?
 
-    static let defaultStackColors: [ILColor] = [.red, .orange, .yellow, .green, .blue, .gray, .white, .clear, .black]
 
+    // MARK: - ILSparkView
+
+    open override func updateView() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true) // a new layer each update, fading between them flickers
+        super.updateView()
+        let stackLayer = ILSparkStack.sparkStack(data: stackDataSource?.data, size: frame.size, sparkStyle: style).layer
+        replaceContent(self.stackLayer, with: stackLayer)
+        self.stackLayer = stackLayer
+        CATransaction.commit()
+    }
+
+    open override var isCircular: Bool {
+        style.meterStyle.isCircular
+    }
+}
+#endif
+
+// MARK: - Drawing
+
+extension ILSparkStack {
+
+    static let defaultStackColors: [ILColor] = [.red, .orange, .yellow, .green, .blue, .gray, .white, .clear, .black]
     /// the stack of the data, at the size, in the style
     static func sparkStack(data: [NSNumber]?, size: CGSize, sparkStyle: ILSparkStyle) -> ILSparkDrawing {
         var stack = ILSparkDrawing(size: size)
@@ -149,21 +175,6 @@ open class ILSparkStack: ILSparkView {
         }
     }
 
-    // MARK: - ILSparkView
-
-    open override func updateView() {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true) // a new layer each update, fading between them flickers
-        super.updateView()
-        let stackLayer = ILSparkStack.sparkStack(data: stackDataSource?.data, size: frame.size, sparkStyle: style).layer
-        replaceContent(self.stackLayer, with: stackLayer)
-        self.stackLayer = stackLayer
-        CATransaction.commit()
-    }
-
-    open override var isCircular: Bool {
-        style.meterStyle.isCircular
-    }
 }
 
 // MARK: -
