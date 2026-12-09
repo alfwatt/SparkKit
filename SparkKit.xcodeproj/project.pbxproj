@@ -40,10 +40,6 @@
 		75207C9A2C6B4C9D0057B0A9 /* ILBucketData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75207BC52C6B44620057B0A9 /* ILBucketData.swift */; };
 		75207C9B2C6B4C9D0057B0A9 /* ILSparkLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75207BC92C6B44620057B0A9 /* ILSparkLine.swift */; };
 		75207C9C2C6B4C9D0057B0A9 /* ILSparkStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75207BCB2C6B44620057B0A9 /* ILSparkStack.swift */; };
-		A20000020000000000000002 /* ILSparkStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* ILSparkStream.swift */; };
-		A20000040000000000000002 /* ILSparkCurve.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* ILSparkCurve.swift */; };
-		A20000050000000000000002 /* ILSparkDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* ILSparkDrawing.swift */; };
-		A20000030000000000000002 /* ILSparkPulsar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* ILSparkPulsar.swift */; };
 		753C13AE30548406008338B2 /* KitBridge.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 753C13AB30548401008338B2 /* KitBridge.framework */; };
 		753C13B53054841B008338B2 /* KitBridge.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 753C13AB30548401008338B2 /* KitBridge.framework */; };
 		753C13B63054841B008338B2 /* KitBridge.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = 753C13AB30548401008338B2 /* KitBridge.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -57,6 +53,10 @@
 		A20000010000000000000010 /* SparkKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75971DEF1D138C0400EA65D3 /* SparkKit.framework */; };
 		A20000010000000000000011 /* SparkKit.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = 75971DEF1D138C0400EA65D3 /* SparkKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A20000010000000000000012 /* SparkKit.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = 75971DEF1D138C0400EA65D3 /* SparkKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A20000020000000000000002 /* ILSparkStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* ILSparkStream.swift */; };
+		A20000030000000000000002 /* ILSparkPulsar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* ILSparkPulsar.swift */; };
+		A20000040000000000000002 /* ILSparkCurve.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* ILSparkCurve.swift */; };
+		A20000050000000000000002 /* ILSparkDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* ILSparkDrawing.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -170,10 +170,6 @@
 		75207BC92C6B44620057B0A9 /* ILSparkLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkLine.swift; sourceTree = "<group>"; };
 		75207BCA2C6B44620057B0A9 /* ILSparkMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkMeter.swift; sourceTree = "<group>"; };
 		75207BCB2C6B44620057B0A9 /* ILSparkStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkStack.swift; sourceTree = "<group>"; };
-		A20000020000000000000001 /* ILSparkStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkStream.swift; sourceTree = "<group>"; };
-		A20000040000000000000001 /* ILSparkCurve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkCurve.swift; sourceTree = "<group>"; };
-		A20000050000000000000001 /* ILSparkDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkDrawing.swift; sourceTree = "<group>"; };
-		A20000030000000000000001 /* ILSparkPulsar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkPulsar.swift; sourceTree = "<group>"; };
 		75207BCC2C6B44620057B0A9 /* ILSparkStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkStyle.swift; sourceTree = "<group>"; };
 		75207BCD2C6B44620057B0A9 /* ILSparkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkView.swift; sourceTree = "<group>"; };
 		75207BCE2C6B44620057B0A9 /* ILStreamData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILStreamData.swift; sourceTree = "<group>"; };
@@ -191,6 +187,10 @@
 		75D8ADD71ED37A31006F3823 /* KitBridge.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = KitBridge.xcodeproj; path = ../KitBridge/KitBridge.xcodeproj; sourceTree = SOURCE_ROOT; };
 		75F5A9081D1902C500A17804 /* Sparky.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sparky.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		75F5A9261D1A133A00A17804 /* Sparky.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sparky.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000020000000000000001 /* ILSparkStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkStream.swift; sourceTree = "<group>"; };
+		A20000030000000000000001 /* ILSparkPulsar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkPulsar.swift; sourceTree = "<group>"; };
+		A20000040000000000000001 /* ILSparkCurve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkCurve.swift; sourceTree = "<group>"; };
+		A20000050000000000000001 /* ILSparkDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ILSparkDrawing.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -424,7 +424,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 2710;
+				LastUpgradeCheck = 2720;
 				ORGANIZATIONNAME = "iStumbler Labs";
 				TargetAttributes = {
 					75207C242C6B457A0057B0A9 = {
@@ -691,6 +691,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
@@ -757,6 +758,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
@@ -817,12 +819,12 @@
 				CODE_SIGN_IDENTITY = "";
 				COMBINE_HIDPI_IMAGES = YES;
 				DEAD_CODE_STRIPPING = YES;
-				DEFINES_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
 				DEVELOPMENT_TEAM = "";
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_MODULE_VERIFIER = YES;
 				FRAMEWORK_VERSION = A;
 				INFOPLIST_FILE = Sources/SparkKit/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
@@ -833,6 +835,7 @@
 					"@loader_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++11";
 				PRODUCT_BUNDLE_IDENTIFIER = net.istumbler.labs.SparkKit;
 				PRODUCT_NAME = SparkKit;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -853,12 +856,12 @@
 				CODE_SIGN_IDENTITY = "";
 				COMBINE_HIDPI_IMAGES = YES;
 				DEAD_CODE_STRIPPING = YES;
-				DEFINES_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
 				DEVELOPMENT_TEAM = "";
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
-				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_MODULE_VERIFIER = YES;
 				FRAMEWORK_VERSION = A;
 				INFOPLIST_FILE = Sources/SparkKit/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
@@ -869,6 +872,7 @@
 					"@loader_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++11";
 				PRODUCT_BUNDLE_IDENTIFIER = net.istumbler.labs.SparkKit;
 				PRODUCT_NAME = SparkKit;
 				PROVISIONING_PROFILE_SPECIFIER = "";
